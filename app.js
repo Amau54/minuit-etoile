@@ -1,18 +1,19 @@
 import { icon } from './icons.js';
-import { albums, animals, mornings, places, portraitFor, results, validAnswers } from './quiz.js?v=5';
-import { games } from './games.js?v=5';
-import { rooms } from './rooms.js?v=5';
+import { albums, animals, contenders, mornings, places, portraitFor, results, validAnswers } from './quiz.js?v=6';
+import { games } from './games.js?v=6';
+import { rooms } from './rooms.js?v=6';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const back = $('#back');
 const home = $('.home');
 const dialog = $('dialog');
-const storageKey = 'minuit-etoile:5';
-const path = ['home', 0, 1, 'g0', 2, 'g1', 3, 'g2', 'g3', 'reveal', 'rooms'];
+const storageKey = 'minuit-etoile:6';
+const path = ['home', 0, 1, 'g0', 2, 'g1', 3, 'g2', 'g3', 'duel', 'reveal', 'rooms'];
+const duelPage = path.indexOf('duel');
 const gamePages = path.flatMap((step, index) => typeof step === 'string' && step.startsWith('g') ? [index] : []);
 let stopGame;
-const fresh = () => ({ answers: [], step: 0, passed: [], favorite: '' });
+const fresh = () => ({ answers: [], step: 0, passed: [], wins: [], round: 0, favorite: '' });
 let state = restore();
 let page = 0;
 let expanded = false;
@@ -24,7 +25,8 @@ const star = '<img src="./assets/etoile.svg" alt="">';
 
 function restore() {
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('minuit-etoile:4'));
+    const current = localStorage.getItem(storageKey);
+    const data = JSON.parse(current ?? localStorage.getItem('minuit-etoile:5') ?? localStorage.getItem('minuit-etoile:4'));
     // Preserve the single favorite chosen in the previous version.
     const answers = data?.answers;
     if (Array.isArray(answers) && answers.length >= 3 && !Array.isArray(answers[2])) {
@@ -37,6 +39,16 @@ function restore() {
         validAnswers(data.answers) &&
         (data.step <= path.indexOf(3) || data.answers.slice(2).flat().length > 0) &&
         data.answers.length >= path.slice(0, data.step).filter(n => typeof n === 'number').length) {
+      const count = contenders(answers).length;
+      if (!current) {
+        data.wins = [];
+        data.round = 0;
+        if (data.step >= duelPage) data.step = count > 1 ? duelPage : data.step + 1;
+      }
+      if (!Array.isArray(data.wins) || !contenders(answers, data.wins) ||
+          !Number.isInteger(data.round) || data.round < 0 || data.round > data.wins.length) return fresh();
+      if (data.step === duelPage && data.round >= count - 1) return fresh();
+      if (data.step > duelPage && data.wins.length !== count - 1) return fresh();
       return data;
     }
   } catch { /* The whole journey also works without storage. */ }
@@ -124,6 +136,7 @@ function show(nextPage) {
   if (view === 'home') welcome();
   if (view === 'question') question(item);
   if (view === 'game') play(Number(item[1]));
+  if (view === 'duel') duel();
   if (view === 'reveal') reveal();
   if (view === 'rooms') roomList();
   window.scrollTo(0, 0);
@@ -159,8 +172,15 @@ function portrait(id) {
 }
 
 function move(direction) {
+  const total = contenders(state.answers).length - 1;
+  if (page === duelPage && state.round + direction >= 0 && state.round + direction < total) {
+    state.round += direction;
+    show(duelPage);
+    return;
+  }
   let target = page + direction;
-  while (state.passed.includes(target)) target += direction;
+  while (state.passed.includes(target) || (target === duelPage && total < 1)) target += direction;
+  if (target === duelPage) state.round = direction > 0 ? 0 : total - 1;
   show(target);
 }
 
@@ -215,6 +235,10 @@ function question(index) {
   function record() {
     const checked = new FormData(form).getAll('answer');
     values[index] = album ? checked : Number(checked[0]);
+    if (album) {
+      state.wins = [];
+      state.round = 0;
+    }
     state.favorite = '';
     selectedId = null;
     save();
@@ -257,12 +281,47 @@ function play(index) {
       title.innerHTML = '<span class="sr-only">Bravo !</span>' + star;
     }
     advance.className = 'primary advance';
-    advance.innerHTML = index === 3 ? 'Découvrir mon cadeau ' + icon('gift') : 'Continuer ' + icon('arrow-right');
+    advance.innerHTML = index === 3 && contenders(state.answers).length === 1 ? 'Découvrir mon cadeau ' + icon('gift') : 'Continuer ' + icon('arrow-right');
     $('#trail .active')?.classList.add('earned');
     const box = $('.board').getBoundingClientRect();
     burst(innerWidth / 2, box.top + box.height / 2);
     advance.focus({ preventScroll: true });
   });
+}
+
+function duel() {
+  const { answers, round, wins } = state;
+  const queue = contenders(answers, wins.slice(0, round));
+  const final = queue.length === 2;
+  const total = round + queue.length - 1;
+  stage.innerHTML = `<section class="step duel">
+    ${total > 1 ? `<p class="decoration">${final ? 'La finale' : 'Duel ' + (round + 1) + ' / ' + total}</p>` : ''}
+    <h1 id="question">${final ? 'Si tu ne devais en choisir qu’un ?' : 'Entre les deux, tu préfères lequel ?'}</h1>
+    <form>
+      <div class="answers gallery" role="radiogroup" aria-labelledby="question">
+        ${queue.slice(0, 2).map(id => `<label class="choice">
+          <input type="radio" name="winner" value="${id}" ${wins[round] === id ? 'checked' : ''}>
+          ${portrait(id)}<span>${animals[id][0]}</span><i>${icon('heart')}</i>
+        </label>`).join('')}
+        <em aria-hidden="true">ou</em>
+      </div>
+      <button class="primary" type="submit" ${wins[round] ? '' : 'disabled'}>
+        ${final ? 'Découvrir mon cadeau ' + icon('gift') : 'Continuer ' + icon('arrow-right')}
+      </button>
+    </form>
+  </section>`;
+  const form = $('.duel form');
+  form.onchange = event => {
+    wins.splice(round, wins.length - round, event.target.value);
+    state.favorite = '';
+    selectedId = null;
+    form.querySelector('button').disabled = false;
+    save();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (wins[round]) move(1);
+  };
 }
 
 function byId(id) { return rooms.find(room => room.id === id); }
@@ -281,7 +340,7 @@ stage.addEventListener('error', event => {
 }, true);
 
 function reveal() {
-  const { picks } = results(state.answers);
+  const { picks } = results(state.answers, state.wins.at(-1));
   const animal = portraitFor(picks[0]);
   stage.innerHTML = `<section class="reveal">
     <h1>On va dormir à<span>Pairi Daiza</span></h1>
@@ -289,7 +348,7 @@ function reveal() {
     <figure>${portrait(animal)}
       <figcaption><strong>${animals[animal][0]}</strong></figcaption>
     </figure>
-    <button class="primary">Découvrir ${picks.length > 1 ? 'les chambres' : 'la chambre'} ${icon('arrow-right')}</button>
+    <button class="primary">Découvrir la chambre ${icon('arrow-right')}</button>
     <p class="signature">Je t'aime plus que les étoiles</p>
   </section>`;
   $('.reveal button').onclick = () => { expanded = false; show(path.indexOf('rooms')); };
@@ -297,7 +356,7 @@ function reveal() {
 }
 
 function roomList() {
-  const { picks, others } = results(state.answers);
+  const { picks, others } = results(state.answers, state.wins.at(-1));
   selectedId = selectedId || byId(state.favorite)?.id || picks[0];
   if (!picks.includes(selectedId)) expanded = true;
   stage.innerHTML = `<section class="selection">

@@ -79,7 +79,27 @@ function constellation(board, info, complete) {
   const thread = board.querySelector('.thread');
   let next = 0;
   let pointer = null;
-  let previous;
+  let previous, lastSpark;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function sparkle(x, y, count) {
+    if (reduced.matches || !Element.prototype.animate) return;
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement('i');
+      spark.className = 'spark';
+      spark.style.left = x + '%';
+      spark.style.top = y + '%';
+      const angle = 2 * Math.PI * (i + Math.random() * .5) / count;
+      const distance = count > 1 ? 28 + Math.random() * 28 : 8 + Math.random() * 12;
+      const drift = `translate(${Math.cos(angle)*distance}px,${Math.sin(angle)*distance}px)`;
+      board.append(spark);
+      spark.animate([
+        { opacity: 0, transform: 'scale(.25)' },
+        { opacity: 1, transform: 'scale(1.15)', offset: .12 },
+        { opacity: .95, transform: drift + ' rotate(65deg) scale(.8)', offset: .72 },
+        { opacity: 0, transform: drift + ' rotate(100deg) scale(.25)' }
+      ], { duration: 540 + Math.random() * 280, easing: 'ease-out' }).onfinish = () => spark.remove();
+    }
+  }
   info.textContent = '0 / 8';
   const stars = points.map(([x, y], i) => {
     const star = document.createElement('button');
@@ -98,6 +118,7 @@ function constellation(board, info, complete) {
   function select(index, keyboard = false) {
     if (next === 0 && index === 1) select(0);
     if (index !== next || next === points.length) return;
+    sparkle(...points[next], 7);
     stars[next].disabled = true;
     stars[next++].className = 'lit';
     board.style.setProperty('--light', String((next / points.length) ** 2));
@@ -129,6 +150,11 @@ function constellation(board, info, complete) {
     if (next === 0 && crossed(points[1])) select(1);
     while (next < points.length && crossed(points[next])) select(next);
     if (next && next < points.length) {
+      if (x >= 0 && x <= 100 && y >= 0 && y <= 100 &&
+          (!lastSpark || Math.hypot(x - lastSpark[0], y - lastSpark[1]) >= 3)) {
+        sparkle(x, y, 1);
+        lastSpark = [x, y];
+      }
       const [a, b] = points[next - 1];
       thread.setAttribute('d', `M${a} ${b} L${x} ${y}`);
     }
@@ -148,7 +174,7 @@ function constellation(board, info, complete) {
   function release(event) {
     if (event.pointerId !== pointer) return;
     pointer = null;
-    previous = null;
+    previous = lastSpark = null;
     thread.removeAttribute('d');
   }
   board.onpointercancel = board.onlostpointercapture = release;

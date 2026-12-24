@@ -66,10 +66,22 @@ export function portraitFor(room) {
   return room === 'lodge' ? 'otarie' : portraits.find(id => animals[id][1] === room);
 }
 
-export function results([place, start, first, second]) {
+// Each round removes one animal. Replaying the choices also supports undo and resume.
+export function contenders(answers, wins = []) {
+  const queue = answers.slice(2).flat();
+  for (const winner of wins) {
+    if (queue.length < 2 || !queue.slice(0, 2).includes(winner)) return null;
+    queue.splice(0, 2);
+    queue.push(winner);
+  }
+  return queue;
+}
+
+export function results([place, start, first, second], winner) {
   const preferred = new Set([...first, ...second]);
   const rooms = [...portraits.map(id => animals[id][1]), 'lodge'];
-  const score = room => (setting[place].includes(room) ? 2 : 0) +
+  const score = room => (portraitFor(room) === winner ? 10 : 0) +
+    (setting[place].includes(room) ? 2 : 0) +
     (morning[start].includes(room) ? 3 : 0);
   rooms.sort((a, b) => score(b) - score(a));
   const matches = room => preferred.has(portraitFor(room));

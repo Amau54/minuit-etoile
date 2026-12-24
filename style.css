@@ -134,6 +134,12 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .constellation .current {color:var(--ink);background:var(--gold);box-shadow:0 0 25px #ffd57280}
 .constellation .lit {pointer-events:none;background:url(assets/etoile.svg) center/70% no-repeat;border:0;filter:drop-shadow(0 0 6px #ffdb8c99)}
 .constellation .lit span{opacity:0}
+.constellation .lit {animation:light-star .5s ease-out both}
+.constellation .spark {position:absolute;width:15px;height:15px;translate:-50% -50%;pointer-events:none;
+  background:url(assets/etoile.svg) center/contain no-repeat;filter:drop-shadow(0 0 4px #ffbd52)}
+.constellation.complete .lit {animation:twinkle 1.3s ease-in-out infinite alternate}
+.constellation.complete .lit:nth-child(odd) {animation-delay:-.65s}
+@keyframes light-star {0%{scale:.45;rotate:-45deg}40%{scale:1.55;rotate:7deg}100%{scale:1;rotate:0deg}}
 .puzzle {display:grid;grid-template-columns:repeat(var(--side),1fr);grid-template-rows:repeat(var(--side),1fr);width:min(100%,50svh,430px);border:1px solid #ffe4af;border-radius:12px;overflow:hidden}
 .puzzle button {position:relative;overflow:hidden;isolation:isolate}
 .puzzle button::after {content:"";position:absolute;inset:0;border:1px solid #fff6cf66}
@@ -160,8 +166,8 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .gallery .choice:has(:checked) {outline:2px solid var(--gold);outline-offset:1px;border-color:#0d1729;box-shadow:0 0 20px #ffcd8426}
 .gallery .choice:has(:focus-visible) {outline:3px solid white;outline-offset:3px}
 .gallery .choice:has(:checked) i {background:var(--gold);color:#18233a;border-color:var(--gold)}
-.album .choice i svg {opacity:1;stroke-width:2}
-.album .choice:has(:checked) i svg {fill:#84172b;stroke:#84172b}
+:is(.album,.duel) .choice i svg {opacity:1;stroke-width:2}
+:is(.album,.duel) .choice:has(:checked) i svg {fill:#84172b;stroke:#84172b}
 .album {width:min(100%,520px)}
 .album .answers {margin:clamp(14px,2.4svh,26px) auto}
 .album .choice {height:clamp(104px,18svh,190px)}
@@ -197,6 +203,20 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
   .gallery .choice i svg {width:15px;height:15px}
   .pass {height:50px}
 }
+
+/* Final choice */
+.duel .decoration {color:var(--gold);font-size:.92rem;margin:0 auto 2svh}
+.duel h1 {font-size:clamp(1.95rem,min(4.9svh,9.3vw),2.85rem)}
+.duel .answers {position:relative;gap:14px;margin:clamp(24px,4.5svh,42px) 0}
+.duel .choice {height:clamp(166px,min(32svh,59vw),304px);border-radius:20px}
+.duel .choice span {font-size:clamp(.88rem,3.8vw,1.08rem);padding:56px 6px 16px;text-wrap:balance}
+.duel .choice:first-child i {left:8px;right:auto}
+.duel em {position:absolute;pointer-events:none;z-index:4;top:50%;left:50%;translate:-50% -50%;
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #ffdc9999;
+  color:var(--gold);background:#091a31;box-shadow:0 3px 14px #0006;font:400 1.65rem var(--script)}
+.duel .choice img {transition:transform .35s ease}
+.duel .choice:has(:checked) img {transform:scale(1.07)}
+.duel .primary {padding-inline:18px;gap:12px}
 
 /* The gift and room picker */
 .reveal h1 {font-size:clamp(37px,min(11vw,6.6svh),68px)}
