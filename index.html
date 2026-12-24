@@ -7,12 +7,12 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>Minuit étoilé · Un secret de Noël</title>
-  <meta name="description" content="Une lettre, trois étoiles et un secret. Joyeux Noël, mon amour.">
+  <meta name="description" content="Joyeux Noël, mon amour.">
   <link rel="icon" href="./assets/etoile.svg">
   <link rel="preload" href="./assets/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./style.css?v=3">
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body data-view="home">
   <div class="landscape" aria-hidden="true"></div>
@@ -29,17 +29,15 @@
       <button class="letter" aria-label="Ouvrir l’enveloppe" data-open>
         <img src="./assets/coeur.webp" alt="" fetchpriority="high" width="860" height="573">
       </button>
-      <p class="intro">Mon cadeau préféré, ce soir,<br>ce sera de te voir sourire.</p>
-      <button class="primary" data-open>Ouvrir ma lettre <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-      <p class="meta">6 questions <i>✦</i> 3 mini-jeux</p>
+      <button class="primary" data-open>Ouvrir la lettre <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       <noscript>Active JavaScript pour ouvrir cette lettre de Noël.</noscript>
     </section>
   </main>
   <audio loop preload="none" src="./assets/etoiles.mp3"></audio>
   <p id="toast" role="status"></p>
   <dialog aria-labelledby="dialog-title">
-    <h2 id="dialog-title">Recommencer l’aventure ?</h2>
-    <p>Tes réponses et ton choix de chambre seront effacés de cet appareil.</p>
+    <h2 id="dialog-title">Recommencer ?</h2>
+    <p>Tes réponses seront effacées.</p>
     <form method="dialog">
       <button value="restart" class="primary">Recommencer</button>
       <button value="cancel" class="subtle" autofocus>Annuler</button>

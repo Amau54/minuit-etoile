@@ -1,52 +1,47 @@
-// The first two choices break ties. A portrait always wins over a setting.
+// Each animal represents a distinct view. The two sea lion stays share one portrait.
 export const places = [
-  { image: 'neige', label: 'Sous la neige', note: 'Un baiser sous la neige… je retiens.' },
-  { image: 'lumieres', label: 'Sous les lumières', note: 'Un baiser sous les lumières… je retiens.' },
-  { image: 'reflets', label: 'Au bord de l’eau', note: 'Un baiser au bord de l’eau… je retiens.' },
-  { image: 'branches', label: 'Au pied de cet arbre', note: 'Un baiser au pied de cet arbre… je retiens.' },
+  { image: 'neige', label: 'Sous la neige' },
+  { image: 'lumieres', label: 'Sous les illuminations' },
+  { image: 'reflets', label: 'Au bord de l’eau' },
+  { image: 'branches', label: 'Sous les arbres' },
 ];
 
 export const mornings = [
-  ['coffee', 'Tu m’apportes le café sous la couette.'],
-  ['sunrise', 'On s’installe en terrasse, serrés sous un plaid.'],
-  ['flame', 'Tu nous réserves un sauna, rien qu’à nous.'],
-  ['heart', 'Tu me reprends dans tes bras, on oublie l’heure.'],
+  ['coffee', 'Un petit déj au lit'],
+  ['sunrise', 'Un café en terrasse'],
+  ['flame', 'Un sauna à deux'],
+  ['heart', 'Une grasse matinée dans tes bras'],
 ];
 
 export const animals = {
-  loutre:   ['La loutre géante', 'loutres', 'La voir faire des pirouettes dans la rivière'],
-  saimiri:  ['Le saïmiri', 'singes', 'Le suivre du regard de branche en branche'],
-  capybara: ['Le capybara', 'capybaras', 'Le voir somnoler au soleil, au bord de l’eau'],
-  daim:     ['Le daim', 'daims', 'Le voir lever les yeux dans la lumière du matin'],
-  ferme:    ['Le wallaby', 'ferme', 'Le regarder bondir dans l’herbe'],
-  tapir:    ['Le tapir', 'capybaras', 'Le voir longer la rive, le nez au ras du sol'],
-
-  tigre:    ['Le tigre de Sibérie', 'tigres', 'Croiser son regard à travers les branches'],
-  brun:     ['L’ours brun', 'loups', 'Le regarder s’étirer de tout son long'],
-  loup:     ['Le loup gris', 'loups', 'Voir la meute sortir du bois au petit matin'],
-  blanc:    ['L’ours blanc', 'ours', 'Le voir plonger et remonter juste devant nous'],
-  jaguar:   ['Le jaguar', 'jaguars', 'Le surprendre à pas de velours près de la cascade'],
-  noir:     ['L’ours noir', 'daims', 'L’apercevoir entre les arbres depuis le salon'],
-
-  manchot:  ['Le manchot', 'manchots', 'Le regarder se dandiner avant le grand plongeon'],
-  requin:   ['Le requin', 'requins', 'Voir sa silhouette glisser tout près de nous'],
-  lamantin: ['Le lamantin', 'lamantins', 'Le regarder flotter au ralenti, nez contre la vitre'],
-  otarie:   ['L’otarie de Steller', 'otaries', 'La voir fendre l’eau dès le lever du jour'],
-  morse:    ['Le morse', 'morses', 'Voir ses moustaches apparaître derrière la vitre'],
-  hippo:    ['L’hippopotame nain', 'hippos', 'Guetter ses petites oreilles à la surface'],
+  loutre:   ['La loutre géante', 'loutres'],
+  saimiri:  ['Le saïmiri', 'singes'],
+  capybara: ['Le capybara', 'capybaras'],
+  daim:     ['Le daim', 'daims'],
+  ferme:    ['Le wallaby', 'ferme'],
+  tigre:    ['Le tigre de Sibérie', 'tigres'],
+  loup:     ['Le loup gris', 'loups'],
+  blanc:    ['L’ours blanc', 'ours'],
+  jaguar:   ['Le jaguar', 'jaguars'],
+  manchot:  ['Le manchot', 'manchots'],
+  requin:   ['Le requin', 'requins'],
+  lamantin: ['Le lamantin', 'lamantins'],
+  otarie:   ['L’otarie de Steller', 'otaries'],
+  morse:    ['Le morse', 'morses'],
+  hippo:    ['L’hippopotame nain', 'hippos'],
 };
 
 export const albums = [
   {
-    title: 'J’ai cinq secondes pour te faire sourire. Je t’envoie quelle photo ?',
-    ids: ['loutre', 'saimiri', 'capybara', 'daim', 'ferme', 'tapir'],
+    title: 'Lesquels te font craquer ?',
+    ids: ['loutre', 'saimiri', 'capybara', 'daim', 'ferme'],
   },
   {
-    title: 'On marche main dans la main. Quel regard te ferait t’arrêter net ?',
-    ids: ['tigre', 'brun', 'loup', 'blanc', 'jaguar', 'noir'],
+    title: 'Tu aimerais voir lesquels de près ?',
+    ids: ['tigre', 'loup', 'blanc', 'jaguar'],
   },
   {
-    title: 'On s’assoit au bord de l’eau. Pour qui tu me dirais « encore cinq minutes » ?',
+    title: 'Et parmi ceux-là, tu préfères lesquels ?',
     ids: ['manchot', 'requin', 'lamantin', 'otarie', 'morse', 'hippo'],
   },
 ];
@@ -75,7 +70,7 @@ const setting = [
 const morning = [
   ['otaries', 'tigres', 'ours', 'lamantins', 'manchots'],
   ['lodge', 'singes', 'capybaras', 'hippos', 'loutres', 'ferme'],
-  ['lodge'],
+  ['lodge', 'loups', 'daims'],
   ['loups', 'daims', 'jaguars', 'morses', 'requins', 'otaries'],
 ];
 

@@ -1,28 +1,13 @@
 import { icon } from './icons.js';
 
 export const games = [
-  {
-    title: 'Les duos de Noël',
-    prompt: 'Retourne les cartes pour retrouver les trois paires.',
-    finish: 'Trois paires, et notre première étoile !',
-    start: memory,
-  },
-  {
-    title: 'Notre constellation',
-    prompt: 'Touche les étoiles dans l’ordre des numéros pour tracer une forme dans le ciel.',
-    finish: 'Un cœur dans le ciel, rien que pour toi.',
-    start: constellation,
-  },
-  {
-    title: 'Tu te souviens du baiser ?',
-    prompt: 'Retrouve la photo que tu as choisie en tournant chaque morceau du bout du doigt.',
-    finish: 'Je te dois toujours ce baiser…',
-    start: postcard,
-  },
+  { title: 'Retrouve les trois paires', start: memory },
+  { title: 'Relie les étoiles dans l’ordre', start: constellation },
+  { title: 'Remets la photo à l’endroit', start: postcard },
 ];
 
 function memory(board, info, complete) {
-  const motifs = { cadeaux: 'Cadeaux', voeu: 'Étoile', branches: 'Arbre illuminé' };
+  const motifs = { branches: 'Lumières', tulipes: 'Tulipes', pierre: 'Sculpture' };
   const deck = Object.keys(motifs).concat(Object.keys(motifs));
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -32,18 +17,17 @@ function memory(board, info, complete) {
   let first = null;
   let pairs = 0;
   let waiting = false;
-  info.textContent = '0 / 3 paires';
+  info.textContent = '0 / 3';
   deck.forEach((name, i) => {
     const card = document.createElement('button');
     const label = 'Carte ' + (i + 1);
     card.ariaLabel = label;
-    card.innerHTML = '<span class="cover"></span><span class="face">' + '<img src="./assets/' + name + '.webp" alt="">' + '</span>';
+    card.innerHTML = `<span class="cover"></span><span class="face"><img src="./assets/${name}.webp" alt=""></span>`;
     board.append(card);
     card.onclick = () => {
       if (waiting || card === first?.card || card.disabled) return;
       card.classList.add('turned');
       card.ariaLabel = label + ' · ' + motifs[name];
-      info.textContent = motifs[name];
       if (!first) {
         first = { name, card, label };
         return;
@@ -55,11 +39,10 @@ function memory(board, info, complete) {
         }
         pairs++;
         first = null;
-        info.textContent = pairs + ' / 3 paires';
+        info.textContent = pairs + ' / 3';
         if (pairs === 3) complete();
       } else {
         waiting = true;
-        info.textContent = 'Essaie encore…';
         setTimeout(() => {
           card.classList.remove('turned');
           first.card.classList.remove('turned');
@@ -67,7 +50,6 @@ function memory(board, info, complete) {
           first.card.ariaLabel = first.label;
           first = null;
           waiting = false;
-          info.textContent = pairs + ' / 3 paires';
         }, 840);
       }
     };
@@ -77,10 +59,15 @@ function memory(board, info, complete) {
 function constellation(board, info, complete) {
   const points = [[50,87],[24,63],[10,34],[23,11],[50,24],[77,11],[90,34],[76,63]];
   board.classList.add('constellation');
-  board.innerHTML = '<svg aria-hidden="true" viewBox="0 0 100 100"><polyline /></svg>';
+  board.innerHTML = `<svg aria-hidden="true" viewBox="0 0 100 100">
+    <defs><clipPath id="window"><polygon points="${points.join(' ')}"/></clipPath></defs>
+    <image href="./assets/jardin.webp" x="9" y="10" width="82" height="78"
+           preserveAspectRatio="xMidYMid slice" clip-path="url(#window)"/>
+    <polyline />
+  </svg>`;
   const trail = board.querySelector('polyline');
   let next = 0;
-  info.textContent = 'Commence par le 1';
+  info.textContent = '0 / 8';
   points.forEach(([x, y], i) => {
     const star = document.createElement('button');
     star.style.left = x + '%';
@@ -91,18 +78,19 @@ function constellation(board, info, complete) {
     board.append(star);
     star.onclick = () => {
       if (i !== next) {
-        info.textContent = 'Cherche le numéro ' + (next + 1);
+        info.textContent = 'À toi de trouver le ' + (next + 1);
         return;
       }
       star.disabled = true;
       star.className = 'lit';
       const route = points.slice(0, ++next);
+      board.style.setProperty('--light', String((next / points.length) ** 2));
       if (next === points.length) {
         route.push(points[0]);
         board.classList.add('complete');
         complete();
       } else {
-        info.textContent = next + ' / ' + points.length + ' étoiles';
+        info.textContent = next + ' / ' + points.length;
         star.nextElementSibling.classList.add('current');
         star.nextElementSibling.focus({ preventScroll: true });
       }
@@ -111,31 +99,36 @@ function constellation(board, info, complete) {
   });
 }
 
-function postcard(board, info, complete, image) {
-  board.classList.add('puzzle');
-  info.textContent = '0 / 4 morceaux';
+function postcard(board, info, complete) {
+  const size = 3;
+  const count = size * size;
+  const turns = [3, 1, 2, 3, 2, 3, 1, 2, 3];
   let solved = 0;
-  [1, 3, 2, 1].forEach((turn, i) => {
+  board.classList.add('puzzle');
+  board.style.setProperty('--side', size);
+  info.textContent = '0 / ' + count;
+  turns.forEach((turn, i) => {
     const piece = document.createElement('button');
-    piece.ariaLabel = 'Tourner le morceau ' + (i + 1);
-    piece.innerHTML = '<span></span><i>' + icon('rotate-cw') + '</i>';
+    piece.ariaLabel = 'Tourner la case ' + (i + 1);
+    const x = (i % size) * -100;
+    const y = Math.floor(i / size) * -100;
+    piece.innerHTML = `<span><img src="./assets/printemps.webp" alt="" style="left:${x}%;top:${y}%"></span>
+      <i>${icon('rotate-cw')}</i>`;
     const tile = piece.firstElementChild;
-    tile.innerHTML = `<img src="./assets/${image}.webp" alt="" style="left:${i % 2 ? -100 : 0}%;top:${i < 2 ? 0 : -100}%">`;
     const rotate = () => { tile.style.transform = 'rotate(' + turn * 90 + 'deg)'; };
     rotate();
     board.append(piece);
     piece.onclick = () => {
       turn++;
       rotate();
-      if (turn === 4) {
-        piece.disabled = true;
-        piece.ariaLabel = 'Morceau ' + (i + 1) + ' à l’endroit';
-        piece.lastElementChild.innerHTML = icon('check');
-        info.textContent = (++solved) + ' / 4 morceaux';
-        if (solved === 4) {
-          board.classList.add('complete');
-          complete();
-        }
+      if (turn !== 4) return;
+      piece.disabled = true;
+      piece.ariaLabel = 'Case ' + (i + 1) + ' à l’endroit';
+      piece.lastElementChild.innerHTML = icon('check');
+      info.textContent = (++solved) + ' / ' + count;
+      if (solved === count) {
+        board.classList.add('complete');
+        complete();
       }
     };
   });
