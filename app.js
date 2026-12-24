@@ -346,10 +346,10 @@ function reveal() {
     <h1>On va dormir à<span>Pairi Daiza</span></h1>
     <p class="message">Une nuit au cœur du parc, juste toi et moi.</p>
     <figure>${portrait(animal)}
-      <figcaption><strong>${animals[animal][0]}</strong></figcaption>
+      <figcaption><strong>Avec ${byId(picks[0]).animals}</strong></figcaption>
     </figure>
     <button class="primary">Découvrir la chambre ${icon('arrow-right')}</button>
-    <p class="signature">Je t'aime plus que les étoiles</p>
+    <p class="signature">Je t’aime</p>
   </section>`;
   $('.reveal button').onclick = () => { expanded = false; show(path.indexOf('rooms')); };
   burst(innerWidth / 2, Math.min(290, innerHeight * .35), 52);
