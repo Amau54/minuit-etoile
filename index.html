@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041127">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Minuit étoilé · Un secret de Noël</title>
+  <meta name="description" content="Une lettre, trois étoiles et un secret. Joyeux Noël, mon amour.">
+  <link rel="icon" href="./assets/etoile.svg">
+  <link rel="preload" href="./assets/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-view="home">
+  <div class="landscape" aria-hidden="true"></div>
+  <div id="snow" aria-hidden="true"></div>
+  <header>
+    <button id="back" class="round" aria-label="Retour" hidden></button>
+    <div id="trail" aria-hidden="true"></div>
+    <button id="music" class="round" aria-label="Musique" aria-pressed="false" title="Activer la musique" hidden></button>
+  </header>
+  <main id="stage">
+    <section class="home">
+      <div class="decoration" aria-hidden="true"><img src="./assets/etoile.svg" alt=""></div>
+      <h1>Joyeux Noël,<span>mon amour</span></h1>
+      <button class="letter" aria-label="Ouvrir l’enveloppe" data-open>
+        <img src="./assets/coeur.webp" alt="" fetchpriority="high" width="860" height="573">
+      </button>
+      <p class="intro">J’ai un secret à te confier.<br>Pour le découvrir, suis les étoiles.</p>
+      <button class="primary" data-open>Ouvrir ma lettre <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <p class="meta">6 questions <i>✦</i> 3 mini-jeux</p>
+      <noscript>Active JavaScript pour ouvrir cette lettre de Noël.</noscript>
+    </section>
+  </main>
+  <audio loop preload="none" src="./assets/etoiles.mp3"></audio>
+  <p id="toast" role="status"></p>
+  <dialog aria-labelledby="dialog-title">
+    <h2 id="dialog-title">Recommencer l’aventure ?</h2>
+    <p>Tes réponses et ton choix de chambre seront effacés de cet appareil.</p>
+    <form method="dialog">
+      <button value="restart" class="primary">Recommencer</button>
+      <button value="cancel" class="subtle" autofocus>Annuler</button>
+    </form>
+  </dialog>
+</body>
+</html>
