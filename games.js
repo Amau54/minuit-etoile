@@ -1,13 +1,16 @@
 import { icon } from './icons.js';
 
+import { river } from './river.js?v=4';
+
 export const games = [
   { title: 'Retrouve les trois paires', start: memory },
+  { title: 'Attrape 5 poissons', start: river },
   { title: 'Relie les étoiles dans l’ordre', start: constellation },
   { title: 'Remets la photo à l’endroit', start: postcard },
 ];
 
 function memory(board, info, complete) {
-  const motifs = { branches: 'Lumières', tulipes: 'Tulipes', pierre: 'Sculpture' };
+  const motifs = { pavillon: 'Pavillon fleuri', moulin: 'Moulin', pont: 'Pont suspendu' };
   const deck = Object.keys(motifs).concat(Object.keys(motifs));
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -61,7 +64,7 @@ function constellation(board, info, complete) {
   board.classList.add('constellation');
   board.innerHTML = `<svg aria-hidden="true" viewBox="0 0 100 100">
     <defs><clipPath id="window"><polygon points="${points.join(' ')}"/></clipPath></defs>
-    <image href="./assets/jardin.webp" x="9" y="10" width="82" height="78"
+    <image href="./assets/panorama.webp" x="9" y="10" width="82" height="78"
            preserveAspectRatio="xMidYMid slice" clip-path="url(#window)"/>
     <polyline />
   </svg>`;

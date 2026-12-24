@@ -1,24 +1,21 @@
 // Each animal represents a distinct view. The two sea lion stays share one portrait.
 export const places = [
-  { image: 'neige', label: 'Sous la neige' },
-  { image: 'lumieres', label: 'Sous les illuminations' },
-  { image: 'reflets', label: 'Au bord de l’eau' },
-  { image: 'branches', label: 'Sous les arbres' },
+  { image: 'cerisiers', label: 'Sous les cerisiers' },
+  { image: 'parterre', label: 'Parmi les tulipes' },
+  { image: 'cascade', label: 'Près de la cascade' },
+  { image: 'passerelle', label: 'Sur la passerelle' },
 ];
 
 export const mornings = [
   ['coffee', 'Un petit déj au lit'],
   ['sunrise', 'Un café en terrasse'],
-  ['flame', 'Un sauna à deux'],
-  ['heart', 'Une grasse matinée dans tes bras'],
+  ['flame', 'Un sauna tous les deux'],
+  ['heart', 'Une grasse matinée dans mes bras'],
 ];
 
 export const animals = {
   loutre:   ['La loutre géante', 'loutres'],
   saimiri:  ['Le saïmiri', 'singes'],
-  capybara: ['Le capybara', 'capybaras'],
-  daim:     ['Le daim', 'daims'],
-  ferme:    ['Le wallaby', 'ferme'],
   tigre:    ['Le tigre de Sibérie', 'tigres'],
   loup:     ['Le loup gris', 'loups'],
   blanc:    ['L’ours blanc', 'ours'],
@@ -26,59 +23,50 @@ export const animals = {
   manchot:  ['Le manchot', 'manchots'],
   requin:   ['Le requin', 'requins'],
   lamantin: ['Le lamantin', 'lamantins'],
-  otarie:   ['L’otarie de Steller', 'otaries'],
+  otarie:   ['L’otarie', 'otaries'],
   morse:    ['Le morse', 'morses'],
-  hippo:    ['L’hippopotame nain', 'hippos'],
+  hippo:    ['L’hippopotame', 'hippos'],
 };
 
 export const albums = [
   {
-    title: 'Lesquels te font craquer ?',
-    ids: ['loutre', 'saimiri', 'capybara', 'daim', 'ferme'],
+    title: 'Lequel te fait le plus craquer ?',
+    ids: ['loutre', 'saimiri', 'tigre', 'loup', 'blanc', 'jaguar'],
   },
   {
-    title: 'Tu aimerais voir lesquels de près ?',
-    ids: ['tigre', 'loup', 'blanc', 'jaguar'],
-  },
-  {
-    title: 'Et parmi ceux-là, tu préfères lesquels ?',
+    title: 'Et parmi ceux-là, tu en préfères un ?',
     ids: ['manchot', 'requin', 'lamantin', 'otarie', 'morse', 'hippo'],
   },
 ];
 
 export const portraits = albums.flatMap(album => album.ids);
-export function hearts(answers) {
-  return answers.slice(2, 5).flat();
-}
-
 export function validAnswers(answers) {
-  if (!Array.isArray(answers) || answers.length > 6) return false;
+  if (!Array.isArray(answers) || answers.length > 4) return false;
   return answers.every((answer, i) => {
     if (i < 2) return Number.isInteger(answer) && answer >= 0 && answer < 4;
-    if (i === 5) return portraits.includes(answer);
-    return Array.isArray(answer) && new Set(answer).size === answer.length &&
-      answer.every(id => albums[i - 2].ids.includes(id));
+    if (i === 2) return answer === null || albums[0].ids.includes(answer);
+    return albums[1].ids.includes(answer) || (answer !== null && answers[2] === answer);
   });
 }
 
 const setting = [
-  ['ours', 'manchots', 'morses', 'tigres'],
-  ['jaguars', 'singes', 'capybaras', 'ferme'],
-  ['otaries', 'lodge', 'lamantins', 'requins', 'hippos', 'loutres'],
-  ['loups', 'daims', 'singes', 'tigres'],
+  ['loups', 'tigres', 'ours'],
+  ['singes', 'manchots', 'loutres'],
+  ['jaguars', 'loutres', 'lamantins', 'requins', 'morses'],
+  ['otaries', 'lodge', 'hippos', 'singes'],
 ];
 const morning = [
   ['otaries', 'tigres', 'ours', 'lamantins', 'manchots'],
-  ['lodge', 'singes', 'capybaras', 'hippos', 'loutres', 'ferme'],
-  ['lodge', 'loups', 'daims'],
-  ['loups', 'daims', 'jaguars', 'morses', 'requins', 'otaries'],
+  ['lodge', 'singes', 'hippos', 'loutres'],
+  ['lodge', 'loups'],
+  ['loups', 'jaguars', 'morses', 'requins', 'otaries'],
 ];
 
 export function results(answers) {
   const [place, start] = answers;
-  const preferred = [answers[5], ...hearts(answers)];
+  const preferred = answers.slice(2).filter(Boolean);
   const roomFor = id => id === 'otarie' && (start === 1 || start === 2) ? 'lodge' : animals[id][1];
-  const winner = roomFor(answers[5]);
+  const winner = roomFor(answers[3]);
   const rooms = [...new Set([...portraits.map(id => animals[id][1]), 'lodge'])];
   const score = room => {
     if (room === winner) return 100;

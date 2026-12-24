@@ -8,14 +8,6 @@ export const rooms = [
     url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/full-moon-lodge/',
   },
   {
-    id: 'daims',
-    photo: 'https://cms.pairidaiza.eu/thumbor/hClLRp0dep-GUgJVqFxX9FWwG7Q=/fit-in/640x/filters:quality(92)/--/uploads/2024/07/BL4A2354-copie1-e1720625715215.jpg',
-    name: 'The Native House',
-    animals: 'les daims',
-    description: 'Vue depuis la chambre.',
-    url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/native-house/',
-  },
-  {
     id: 'otaries',
     photo: 'https://cms.pairidaiza.eu/thumbor/dTmRqSOQ9BK1Djttr2HG67JPHh8=/fit-in/640x/filters:quality(92)/--/uploads/2024/02/Galina_MI4A9844-Otarie-instagram.jpg',
     name: 'The Paddling Bear Hotel',
@@ -88,14 +80,6 @@ export const rooms = [
     url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/the-emerald-retreat/',
   },
   {
-    id: 'capybaras',
-    photo: 'https://cms.pairidaiza.eu/thumbor/qa7HyLELAgAudpSpnuxk8ofevTQ=/fit-in/640x/filters:quality(92)/--/uploads/2026/02/Rck-animaux-4.jpg',
-    name: 'The Rockhaven',
-    animals: 'les capybaras',
-    description: 'Une terrasse au-dessus du canyon.',
-    url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/the-rockhaven/',
-  },
-  {
     id: 'hippos',
     photo: 'https://cms.pairidaiza.eu/thumbor/29XpTOxQ2Slw4gcoATYpFqLhEvw=/fit-in/640x/filters:quality(92)/--/uploads/2026/03/BL4A4549-1.jpg',
     name: 'The Riverside Haven',
@@ -110,14 +94,6 @@ export const rooms = [
     animals: 'les loutres géantes',
     description: 'Une cabane sur pilotis au bord de la rivière.',
     url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/the-riverside-haven-loutres/',
-  },
-  {
-    id: 'ferme',
-    photo: 'https://cms.pairidaiza.eu/thumbor/Ve2KhHr5OIfVtet1SQ0L1CJEPnM=/fit-in/640x/filters:quality(92)/--/uploads/2024/07/BL4A8330-copie-e1720020280503.jpg',
-    name: 'The Farmhouse Lodge',
-    animals: 'les wallabys',
-    description: 'Une terrasse privée face à la mini-ferme.',
-    url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/farmhouse-lodges/',
   },
   {
     id: 'lodge',

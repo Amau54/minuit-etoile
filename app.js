@@ -1,15 +1,17 @@
 import { icon } from './icons.js';
-import { albums, animals, hearts, mornings, places, portraits, results, validAnswers } from './quiz.js?v=3';
-import { games } from './games.js?v=3';
-import { rooms } from './rooms.js?v=3';
+import { albums, animals, mornings, places, portraits, results, validAnswers } from './quiz.js?v=4';
+import { games } from './games.js?v=4';
+import { rooms } from './rooms.js?v=4';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const back = $('#back');
 const home = $('.home');
 const dialog = $('dialog');
-const storageKey = 'minuit-etoile:3';
-const path = ['home', 0, 1, 'g0', 2, 3, 'g1', 4, 5, 'g2', 'reveal', 'rooms'];
+const storageKey = 'minuit-etoile:4';
+const path = ['home', 0, 1, 'g0', 2, 'g1', 3, 'g2', 'g3', 'reveal', 'rooms'];
+const gamePages = path.flatMap((step, index) => typeof step === 'string' && step.startsWith('g') ? [index] : []);
+let stopGame;
 const fresh = () => ({ answers: [], step: 0, passed: [], favorite: '' });
 let state = restore();
 let page = 0;
@@ -24,7 +26,7 @@ function restore() {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey));
     if (data && Number.isInteger(data.step) && data.step >= 0 && data.step < path.length &&
-        Array.isArray(data.passed) && data.passed.every(n => [3, 6, 9].includes(n)) &&
+        Array.isArray(data.passed) && data.passed.every(n => gamePages.includes(n)) &&
         validAnswers(data.answers) &&
         data.answers.length >= path.slice(0, data.step).filter(n => typeof n === 'number').length) {
       return data;
@@ -93,10 +95,12 @@ function initMusic() {
   };
 }
 function progress() {
-  $('#trail').innerHTML = [3, 6, 9].map(n => '<span class="' +
+  $('#trail').innerHTML = gamePages.map(n => '<span class="' +
     (page > n ? 'earned' : page === n ? 'active' : '') + '">' + star + '</span>').join('');
 }
 function show(nextPage) {
+  stopGame?.();
+  stopGame = null;
   page = nextPage;
   const item = path[page];
   const view = typeof item === 'number' ? 'question' : item.startsWith('g') ? 'game' : item;
@@ -124,7 +128,7 @@ function welcome() {
   stage.append(home);
   home.classList.remove('opening');
   const action = $('.home .primary');
-  const resume = state.step >= 10 ? 'Revoir mon cadeau' : 'Reprendre ma lettre';
+  const resume = state.step >= path.indexOf('reveal') ? 'Revoir mon cadeau' : 'Reprendre ma lettre';
   action.innerHTML = (state.step ? resume : 'Ouvrir la lettre') + icon('arrow-right');
   home.querySelector('.restart')?.remove();
   if (state.step) {
@@ -148,101 +152,87 @@ function portrait(id) {
 
 function move(direction) {
   let target = page + direction;
-  const likes = hearts(state.answers);
-  // A single favorite needs no tie-breaker, even on the way back.
-  while (state.passed.includes(target) || (path[target] === 5 && likes.length === 1)) {
-    if (path[target] === 5 && direction === 1) state.answers[5] = likes[0];
-    target += direction;
-  }
+  while (state.passed.includes(target)) target += direction;
   show(target);
 }
 
 function question(index) {
-  if (index === 4) {
+  if (index === 3) {
     const spring = new Image();
     spring.src = './assets/printemps.webp';
   }
   const values = state.answers;
-  const last = index === 5;
   const album = albums[index - 2];
-  const multi = Boolean(album);
-  const shortlist = hearts(values);
-  const all = !shortlist.length;
+  const keep = index === 3 && values[2];
   const intro = [
-    'On se balade où, tous les deux ?',
-    'Et demain matin, on fait quoi ?',
+    'Ça te dirait de te balader dans l’un de ces endroits ?',
+    'Et le lendemain matin, qu’est-ce qui te donne le plus envie ?',
   ];
-  const title = last ? 'Si tu pouvais en voir un au réveil, ce serait lequel ?' :
-    album?.title || intro[index];
-  const isGallery = index === 0 || multi;
-  const current = values[index];
-  const isChecked = id => multi ? current?.includes(id) : current === id;
-  function option(id, picture, name) {
-    return `<label class="choice">
-      <input type="${multi ? 'checkbox' : 'radio'}" name="answer" value="${id}" ${isChecked(id) ? 'checked' : ''} ${multi ? '' : 'required'}>
-      ${picture}
-      <span>${name}</span>
-      <i>${icon(multi ? 'heart' : 'check')}</i>
-    </label>`;
-  }
-  function animalChoice(id) {
-    return option(id, portrait(id), animals[id][0]);
-  }
-
+  const title = index === 3 && !keep ? 'Et là, lequel te plaît le plus ?' : album?.title || intro[index];
+  const option = (id, picture, name) => `<label class="choice">
+    <input type="radio" name="answer" value="${id}" ${values[index] === id ? 'checked' : ''}>
+    ${picture}<span>${name}</span><i>${icon(album ? 'heart' : 'check')}</i>
+  </label>`;
   let choices;
   if (index === 0) {
-    choices = places.map(({ image, label }, i) => option(i, `<img src="./assets/${image}.webp" alt="">`, label));
+    choices = places.map(({ image, label }, i) => option(i, `<img class="spot-${image}" src="./assets/${image}.webp" alt="">`, label));
   } else if (index === 1) {
     choices = mornings.map(([symbol, text], i) => option(i, icon(symbol), text));
-  } else if (multi) {
-    choices = album.ids.map(animalChoice);
   } else {
-    const favorites = portraits.filter(id => shortlist.includes(id));
-    const remaining = portraits.filter(id => !shortlist.includes(id));
-    choices = favorites.map(animalChoice);
-    if (all) choices = remaining.map(animalChoice);
-    else if (remaining.length) {
-      choices.push(`<details ${remaining.includes(current) ? 'open' : ''}>
-        <summary>Voir les autres</summary>
-        <div class="extra-choices">${remaining.map(animalChoice).join('')}</div>
-      </details>`);
-    }
+    choices = album.ids.map(id => option(id, portrait(id), animals[id][0]));
   }
 
-  stage.innerHTML = `<section class="step ${multi ? 'album' : ''} ${last ? 'finalist' : ''}">
+  stage.innerHTML = `<section class="step ${album ? 'album' : ''}">
     <h1 id="question">${title}</h1>
     <form>
-      <div class="answers ${isGallery ? 'gallery' : ''}" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="question">
+      <div class="answers ${index === 1 ? '' : 'gallery'}" role="radiogroup" aria-labelledby="question">
         ${choices.join('')}
       </div>
-      <div class="submit-row"><button class="primary" type="submit"></button></div>
+      <div class="submit-row"><button type="submit"></button></div>
+      ${keep ? '<button class="subtle keep" type="button" hidden></button>' : ''}
     </form>
   </section>`;
   const form = $('.step form');
-  const action = form.querySelector('button');
+  const action = form.querySelector('[type=submit]');
+  const keepButton = form.querySelector('.keep');
+  const keepText = keep ? 'Je garde ' + animals[keep][0].replace(/^L/, 'l') : '';
   function updateButton() {
-    const empty = multi && !values[index]?.length;
-    action.disabled = !multi && values[index] == null;
-    action.className = empty ? 'pass' : 'primary';
-    action.innerHTML = (empty ? 'Aucun de ceux-là' : 'Continuer') + ' ' + icon('arrow-right');
+    const chosen = form.querySelector('input:checked');
+    const skip = index === 2 && !chosen;
+    action.disabled = !chosen && !skip && !keep;
+    action.className = skip ? 'pass' : 'primary';
+    const label = skip ? 'Aucun de ceux-là' : keep && !chosen ? keepText : 'Continuer';
+    action.innerHTML = label + ' ' + icon('arrow-right');
+    if (keepButton) {
+      keepButton.hidden = !chosen;
+      keepButton.textContent = keepText;
+    }
+  }
+  function select(answer) {
+    if (answer !== values[index]) {
+      values.length = index;
+      values.push(answer);
+      state.favorite = '';
+      selectedId = null;
+      save();
+    }
   }
   updateButton();
   form.onchange = event => {
-    const answer = multi ? new FormData(form).getAll('answer') :
-      last ? event.target.value : Number(event.target.value);
-    if (multi && !answer.includes(values[5]) && album.ids.includes(values[5])) values.splice(5);
-    state.favorite = '';
-    selectedId = null;
-    values[index] = answer;
-    save();
+    select(album ? event.target.value : Number(event.target.value));
     updateButton();
   };
+  if (keepButton) keepButton.onclick = () => { select(keep); move(1); };
   form.onsubmit = event => {
     event.preventDefault();
-    if (multi) values[index] ??= [];
+    if (!form.querySelector('input:checked')) {
+      if (!keep && index !== 2) return;
+      select(keep || null);
+    }
     move(1);
   };
 }
+
 function play(index) {
   const game = games[index];
   stage.innerHTML = `<section class="step game">
@@ -257,18 +247,18 @@ function play(index) {
     if (!state.passed.includes(page)) state.passed.push(page);
     move(1);
   };
-  game.start($('.board'), info, () => {
-    info.textContent = '';
+  stopGame = game.start($('.board'), info, () => {
+    if (index !== 1) info.textContent = '';
     const title = $('.game h1');
     title.classList.add('finished');
-    if (index === 1) {
+    if (index === 2) {
       title.classList.add('vow');
       title.textContent = "Je t'aime plus que les étoiles";
     } else {
       title.innerHTML = '<span class="sr-only">Bravo !</span>' + star;
     }
     advance.className = 'primary advance';
-    advance.innerHTML = index === 2 ? 'Découvrir mon cadeau ' + icon('gift') : 'Continuer ' + icon('arrow-right');
+    advance.innerHTML = index === 3 ? 'Découvrir mon cadeau ' + icon('gift') : 'Continuer ' + icon('arrow-right');
     $('#trail .active')?.classList.add('earned');
     const box = $('.board').getBoundingClientRect();
     burst(innerWidth / 2, box.top + box.height / 2);
@@ -295,13 +285,13 @@ function reveal() {
   stage.innerHTML = `<section class="reveal">
     <h1>On va dormir à<span>Pairi Daiza</span></h1>
     <p class="message">Une nuit au cœur du parc, juste toi et moi.</p>
-    <figure>${portrait(state.answers[5])}
-      <figcaption><strong>${animals[state.answers[5]][0]}</strong></figcaption>
+    <figure>${portrait(state.answers[3])}
+      <figcaption><strong>${animals[state.answers[3]][0]}</strong></figcaption>
     </figure>
     <button class="primary">Découvrir la chambre ${icon('arrow-right')}</button>
     <p class="signature">Je t'aime plus que les étoiles</p>
   </section>`;
-  $('.reveal button').onclick = () => { expanded = false; show(11); };
+  $('.reveal button').onclick = () => { expanded = false; show(path.indexOf('rooms')); };
   burst(innerWidth / 2, Math.min(290, innerHeight * .35), 52);
 }
 
