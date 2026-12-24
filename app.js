@@ -1,14 +1,14 @@
 import { icon } from './icons.js';
-import { albums, animals, mornings, places, portraits, results, validAnswers } from './quiz.js?v=4';
-import { games } from './games.js?v=4';
-import { rooms } from './rooms.js?v=4';
+import { albums, animals, mornings, places, portraitFor, results, validAnswers } from './quiz.js?v=5';
+import { games } from './games.js?v=5';
+import { rooms } from './rooms.js?v=5';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const back = $('#back');
 const home = $('.home');
 const dialog = $('dialog');
-const storageKey = 'minuit-etoile:4';
+const storageKey = 'minuit-etoile:5';
 const path = ['home', 0, 1, 'g0', 2, 'g1', 3, 'g2', 'g3', 'reveal', 'rooms'];
 const gamePages = path.flatMap((step, index) => typeof step === 'string' && step.startsWith('g') ? [index] : []);
 let stopGame;
@@ -24,10 +24,18 @@ const star = '<img src="./assets/etoile.svg" alt="">';
 
 function restore() {
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey));
+    const data = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('minuit-etoile:4'));
+    // Preserve the single favorite chosen in the previous version.
+    const answers = data?.answers;
+    if (Array.isArray(answers) && answers.length >= 3 && !Array.isArray(answers[2])) {
+      const favorite = answers[3] || answers[2];
+      answers[2] = albums[0].ids.filter(id => id === favorite);
+      if (answers.length === 4) answers[3] = albums[1].ids.filter(id => id === favorite);
+    }
     if (data && Number.isInteger(data.step) && data.step >= 0 && data.step < path.length &&
         Array.isArray(data.passed) && data.passed.every(n => gamePages.includes(n)) &&
         validAnswers(data.answers) &&
+        (data.step <= path.indexOf(3) || data.answers.slice(2).flat().length > 0) &&
         data.answers.length >= path.slice(0, data.step).filter(n => typeof n === 'number').length) {
       return data;
     }
@@ -163,14 +171,15 @@ function question(index) {
   }
   const values = state.answers;
   const album = albums[index - 2];
-  const keep = index === 3 && values[2];
+  const previous = index === 3 ? values[2].length : 0;
   const intro = [
     'Ça te dirait de te balader dans l’un de ces endroits ?',
     'Et le lendemain matin, qu’est-ce qui te donne le plus envie ?',
   ];
-  const title = index === 3 && !keep ? 'Et là, lequel te plaît le plus ?' : album?.title || intro[index];
+  const title = album?.title || intro[index];
+  const checked = id => album ? values[index]?.includes(id) : values[index] === id;
   const option = (id, picture, name) => `<label class="choice">
-    <input type="radio" name="answer" value="${id}" ${values[index] === id ? 'checked' : ''}>
+    <input type="${album ? 'checkbox' : 'radio'}" name="answer" value="${id}" ${checked(id) ? 'checked' : ''}>
     ${picture}<span>${name}</span><i>${icon(album ? 'heart' : 'check')}</i>
   </label>`;
   let choices;
@@ -185,50 +194,40 @@ function question(index) {
   stage.innerHTML = `<section class="step ${album ? 'album' : ''}">
     <h1 id="question">${title}</h1>
     <form>
-      <div class="answers ${index === 1 ? '' : 'gallery'}" role="radiogroup" aria-labelledby="question">
+      <div class="answers ${index === 1 ? '' : 'gallery'}" role="${album ? 'group' : 'radiogroup'}" aria-labelledby="question">
         ${choices.join('')}
       </div>
       <div class="submit-row"><button type="submit"></button></div>
-      ${keep ? '<button class="subtle keep" type="button" hidden></button>' : ''}
     </form>
   </section>`;
   const form = $('.step form');
   const action = form.querySelector('[type=submit]');
-  const keepButton = form.querySelector('.keep');
-  const keepText = keep ? 'Je garde ' + animals[keep][0].replace(/^L/, 'l') : '';
   function updateButton() {
     const chosen = form.querySelector('input:checked');
     const skip = index === 2 && !chosen;
-    action.disabled = !chosen && !skip && !keep;
+    action.disabled = !chosen && !skip && !previous;
     action.className = skip ? 'pass' : 'primary';
-    const label = skip ? 'Aucun de ceux-là' : keep && !chosen ? keepText : 'Continuer';
+    let label = 'Continuer';
+    if (skip) label = 'Aucun de ceux-là';
+    if (previous && !chosen) label = previous === 1 ? 'Je garde mon choix' : 'Je garde mes choix';
     action.innerHTML = label + ' ' + icon('arrow-right');
-    if (keepButton) {
-      keepButton.hidden = !chosen;
-      keepButton.textContent = keepText;
-    }
   }
-  function select(answer) {
-    if (answer !== values[index]) {
-      values.length = index;
-      values.push(answer);
-      state.favorite = '';
-      selectedId = null;
-      save();
-    }
+  function record() {
+    const checked = new FormData(form).getAll('answer');
+    values[index] = album ? checked : Number(checked[0]);
+    state.favorite = '';
+    selectedId = null;
+    save();
   }
   updateButton();
-  form.onchange = event => {
-    select(album ? event.target.value : Number(event.target.value));
+  form.onchange = () => {
+    record();
     updateButton();
   };
-  if (keepButton) keepButton.onclick = () => { select(keep); move(1); };
   form.onsubmit = event => {
     event.preventDefault();
-    if (!form.querySelector('input:checked')) {
-      if (!keep && index !== 2) return;
-      select(keep || null);
-    }
+    if (action.disabled) return;
+    if (values[index] === undefined) record();
     move(1);
   };
 }
@@ -268,7 +267,7 @@ function play(index) {
 
 function byId(id) { return rooms.find(room => room.id === id); }
 function photo(room, lazy = false) {
-  const id = portraits.find(id => animals[id][1] === room.id) || 'otarie';
+  const id = portraitFor(room.id);
   return `<img data-portrait="${id}" class="photo" ${lazy ? 'loading="lazy"' : ''} src="${room.photo}" alt="${room.name}, vue sur ${room.animals}">`;
 }
 stage.addEventListener('error', event => {
@@ -282,13 +281,15 @@ stage.addEventListener('error', event => {
 }, true);
 
 function reveal() {
+  const { picks } = results(state.answers);
+  const animal = portraitFor(picks[0]);
   stage.innerHTML = `<section class="reveal">
     <h1>On va dormir à<span>Pairi Daiza</span></h1>
     <p class="message">Une nuit au cœur du parc, juste toi et moi.</p>
-    <figure>${portrait(state.answers[3])}
-      <figcaption><strong>${animals[state.answers[3]][0]}</strong></figcaption>
+    <figure>${portrait(animal)}
+      <figcaption><strong>${animals[animal][0]}</strong></figcaption>
     </figure>
-    <button class="primary">Découvrir la chambre ${icon('arrow-right')}</button>
+    <button class="primary">Découvrir ${picks.length > 1 ? 'les chambres' : 'la chambre'} ${icon('arrow-right')}</button>
     <p class="signature">Je t'aime plus que les étoiles</p>
   </section>`;
   $('.reveal button').onclick = () => { expanded = false; show(path.indexOf('rooms')); };
@@ -296,10 +297,9 @@ function reveal() {
 }
 
 function roomList() {
-  const ids = results(state.answers);
-  const picks = ids.map(byId);
-  selectedId = selectedId || byId(state.favorite)?.id || ids[0];
-  if (!ids.slice(0, 3).includes(selectedId)) expanded = true;
+  const { picks, others } = results(state.answers);
+  selectedId = selectedId || byId(state.favorite)?.id || picks[0];
+  if (!picks.includes(selectedId)) expanded = true;
   stage.innerHTML = `<section class="selection">
     <h1>On dort où ?</h1>
     <div id="detail"></div>
@@ -316,9 +316,10 @@ function roomList() {
         ${icon(state.favorite === room.id ? 'heart' : 'chevron-right')}
       </button>`).join('');
     }
-    $('.picks').innerHTML = items(picks.slice(0, 3));
-    $('#others').innerHTML = expanded ? items(picks.slice(3)) : '';
+    $('.picks').innerHTML = items(picks.map(byId));
+    $('#others').innerHTML = expanded ? items(others.map(byId)) : '';
     $('#others').hidden = !expanded;
+    $('.more').hidden = !others.length;
     $('.more').textContent = expanded ? 'Voir moins' : 'Toutes les chambres';
     $('.more').ariaExpanded = String(expanded);
     for (const option of document.querySelectorAll('.option')) {

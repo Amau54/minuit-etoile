@@ -30,11 +30,11 @@ export const animals = {
 
 export const albums = [
   {
-    title: 'Lequel te fait le plus craquer ?',
+    title: 'Lesquels te font craquer ?',
     ids: ['loutre', 'saimiri', 'tigre', 'loup', 'blanc', 'jaguar'],
   },
   {
-    title: 'Et parmi ceux-là, tu en préfères un ?',
+    title: 'Et ici, lesquels te plaisent ?',
     ids: ['manchot', 'requin', 'lamantin', 'otarie', 'morse', 'hippo'],
   },
 ];
@@ -44,8 +44,8 @@ export function validAnswers(answers) {
   if (!Array.isArray(answers) || answers.length > 4) return false;
   return answers.every((answer, i) => {
     if (i < 2) return Number.isInteger(answer) && answer >= 0 && answer < 4;
-    if (i === 2) return answer === null || albums[0].ids.includes(answer);
-    return albums[1].ids.includes(answer) || (answer !== null && answers[2] === answer);
+    return Array.isArray(answer) && new Set(answer).size === answer.length &&
+      answer.every(id => albums[i - 2].ids.includes(id));
   });
 }
 
@@ -62,18 +62,16 @@ const morning = [
   ['loups', 'jaguars', 'morses', 'requins', 'otaries'],
 ];
 
-export function results(answers) {
-  const [place, start] = answers;
-  const preferred = answers.slice(2).filter(Boolean);
-  const roomFor = id => id === 'otarie' && (start === 1 || start === 2) ? 'lodge' : animals[id][1];
-  const winner = roomFor(answers[3]);
-  const rooms = [...new Set([...portraits.map(id => animals[id][1]), 'lodge'])];
-  const score = room => {
-    if (room === winner) return 100;
-    const likes = new Set(preferred.filter(id => roomFor(id) === room)).size;
-    const seaLion = preferred.includes('otarie') && ['otaries', 'lodge'].includes(room);
-    return 10 * likes + (seaLion ? 6 : 0) +
-      (setting[place].includes(room) ? 2 : 0) + (morning[start].includes(room) ? 3 : 0);
-  };
-  return rooms.sort((a, b) => score(b) - score(a));
+export function portraitFor(room) {
+  return room === 'lodge' ? 'otarie' : portraits.find(id => animals[id][1] === room);
+}
+
+export function results([place, start, first, second]) {
+  const preferred = new Set([...first, ...second]);
+  const rooms = [...portraits.map(id => animals[id][1]), 'lodge'];
+  const score = room => (setting[place].includes(room) ? 2 : 0) +
+    (morning[start].includes(room) ? 3 : 0);
+  rooms.sort((a, b) => score(b) - score(a));
+  const matches = room => preferred.has(portraitFor(room));
+  return { picks: rooms.filter(matches), others: rooms.filter(room => !matches(room)) };
 }

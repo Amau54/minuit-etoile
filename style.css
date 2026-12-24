@@ -124,13 +124,15 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .turned .face {transform:rotateY(0)}
 .matched .face {box-shadow:0 0 18px #ffdc8833;background:#ffdd97;color:var(--ink)}
 .constellation,.puzzle {width:clamp(245px,35svh,328px);aspect-ratio:1;position:relative}
-.constellation svg {position:absolute;inset:0;width:100%;height:100%;stroke:var(--gold);stroke-width:.7;filter:drop-shadow(0 0 5px #ffe188)}
+.constellation {touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.constellation svg {position:absolute;inset:0;width:100%;height:100%;stroke:var(--gold);stroke-width:.8;pointer-events:none}
 .constellation image {opacity:var(--light,0);transition:opacity .65s;stroke:none}
-.constellation svg {filter:none}
-.constellation polyline {filter:drop-shadow(0 0 2px #ffd78c)}
-.constellation button {position:absolute;translate:-50% -50%;width:46px;height:46px;background:#0d2745;border:1px solid #587798;border-radius:50%;font-weight:700}
+.constellation .guide {stroke-dasharray:1 2;stroke-width:.5;opacity:.5}
+.constellation .trail,.constellation .thread {filter:drop-shadow(0 0 2px #ffd78c)}
+.constellation .thread {opacity:.85;stroke-width:.55}
+.constellation button {touch-action:none;position:absolute;translate:-50% -50%;width:46px;height:46px;background:#0d2745;border:1px solid #587798;border-radius:50%;font-weight:700}
 .constellation .current {color:var(--ink);background:var(--gold);box-shadow:0 0 25px #ffd57280}
-.constellation .lit {background:url(assets/etoile.svg) center/70% no-repeat;border:0;filter:drop-shadow(0 0 6px #ffdb8c99)}
+.constellation .lit {pointer-events:none;background:url(assets/etoile.svg) center/70% no-repeat;border:0;filter:drop-shadow(0 0 6px #ffdb8c99)}
 .constellation .lit span{opacity:0}
 .puzzle {display:grid;grid-template-columns:repeat(var(--side),1fr);grid-template-rows:repeat(var(--side),1fr);width:min(100%,50svh,430px);border:1px solid #ffe4af;border-radius:12px;overflow:hidden}
 .puzzle button {position:relative;overflow:hidden;isolation:isolate}
@@ -165,7 +167,6 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .album .choice {height:clamp(104px,18svh,190px)}
 .album .choice span {font-size:clamp(.81rem,3.8vw,1rem);padding:36px 5px 9px}
 .submit-row {padding:2px 0}
-.album form:has(.keep[hidden]) {padding-bottom:44px}
 .album .primary {padding-inline:clamp(12px,5vw,30px);gap:12px}
 .answers:not(.gallery) .choice span {text-wrap:balance}
 .pass {height:56px;gap:12px;color:var(--mist);font-size:.94rem;text-decoration:underline;text-underline-offset:4px}

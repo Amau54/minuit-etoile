@@ -5,7 +5,7 @@ import { river } from './river.js?v=4';
 export const games = [
   { title: 'Retrouve les trois paires', start: memory },
   { title: 'Attrape 5 poissons', start: river },
-  { title: 'Relie les étoiles dans l’ordre', start: constellation },
+  { title: 'Trace le cœur du bout du doigt', start: constellation },
   { title: 'Remets la photo à l’endroit', start: postcard },
 ];
 
@@ -61,17 +61,27 @@ function memory(board, info, complete) {
 
 function constellation(board, info, complete) {
   const points = [[50,87],[24,63],[10,34],[23,11],[50,24],[77,11],[90,34],[76,63]];
+  const segments = [
+    'M50 87', 'Q34 73 24 63', 'Q10 49 10 34', 'Q10 16 23 11',
+    'Q39 5 50 24', 'Q61 5 77 11', 'Q90 16 90 34', 'Q90 49 76 63', 'Q66 73 50 87Z',
+  ];
+  const heart = segments.join(' ');
   board.classList.add('constellation');
   board.innerHTML = `<svg aria-hidden="true" viewBox="0 0 100 100">
-    <defs><clipPath id="window"><polygon points="${points.join(' ')}"/></clipPath></defs>
-    <image href="./assets/panorama.webp" x="9" y="10" width="82" height="78"
+    <defs><clipPath id="window"><path d="${heart}"/></clipPath></defs>
+    <image href="./assets/panorama.webp" x="9" y="9" width="82" height="80"
            preserveAspectRatio="xMidYMid slice" clip-path="url(#window)"/>
-    <polyline />
+    <path class="guide" d="${heart}"/>
+    <path class="trail"/>
+    <path class="thread"/>
   </svg>`;
-  const trail = board.querySelector('polyline');
+  const trail = board.querySelector('.trail');
+  const thread = board.querySelector('.thread');
   let next = 0;
+  let pointer = null;
+  let previous;
   info.textContent = '0 / 8';
-  points.forEach(([x, y], i) => {
+  const stars = points.map(([x, y], i) => {
     const star = document.createElement('button');
     star.style.left = x + '%';
     star.style.top = y + '%';
@@ -79,27 +89,69 @@ function constellation(board, info, complete) {
     star.ariaLabel = 'Étoile ' + (i + 1);
     if (!i) star.classList.add('current');
     board.append(star);
-    star.onclick = () => {
-      if (i !== next) {
-        info.textContent = 'À toi de trouver le ' + (next + 1);
-        return;
-      }
-      star.disabled = true;
-      star.className = 'lit';
-      const route = points.slice(0, ++next);
-      board.style.setProperty('--light', String((next / points.length) ** 2));
-      if (next === points.length) {
-        route.push(points[0]);
-        board.classList.add('complete');
-        complete();
-      } else {
-        info.textContent = next + ' / ' + points.length;
-        star.nextElementSibling.classList.add('current');
-        star.nextElementSibling.focus({ preventScroll: true });
-      }
-      trail.setAttribute('points', route.join(' '));
+    star.onclick = event => {
+      if (event.detail === 0) select(i, true);
     };
+    return star;
   });
+
+  function select(index, keyboard = false) {
+    if (next === 0 && index === 1) select(0);
+    if (index !== next || next === points.length) return;
+    stars[next].disabled = true;
+    stars[next++].className = 'lit';
+    board.style.setProperty('--light', String((next / points.length) ** 2));
+    if (next === points.length) {
+      thread.removeAttribute('d');
+      trail.setAttribute('d', heart);
+      board.classList.add('complete');
+      complete();
+    } else {
+      trail.setAttribute('d', segments.slice(0, next).join(' '));
+      info.textContent = next + ' / ' + points.length;
+      stars[next].classList.add('current');
+      if (keyboard) stars[next].focus({ preventScroll: true });
+    }
+  }
+
+  function trace(event) {
+    if (event.pointerId !== pointer || next === points.length) return;
+    const rect = board.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * 100 / rect.width;
+    const y = (event.clientY - rect.top) * 100 / rect.height;
+    const [px, py] = previous || [x, y];
+    const dx = x - px, dy = y - py;
+    // Test the whole stroke between events, including fast swipes on mobile.
+    function crossed([sx, sy]) {
+      const t = Math.max(0, Math.min(1, ((sx-px)*dx + (sy-py)*dy) / (dx*dx + dy*dy || 1)));
+      return Math.hypot(sx - px - dx*t, sy - py - dy*t) <= 11.5;
+    }
+    if (next === 0 && crossed(points[1])) select(1);
+    while (next < points.length && crossed(points[next])) select(next);
+    if (next && next < points.length) {
+      const [a, b] = points[next - 1];
+      thread.setAttribute('d', `M${a} ${b} L${x} ${y}`);
+    }
+    previous = [x, y];
+  }
+  // Keep the browser from interpreting the final stroke as a page fling.
+  board.addEventListener('touchstart', event => event.preventDefault(), { passive: false });
+  board.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary || pointer !== null || next === points.length) return;
+    event.preventDefault();
+    pointer = event.pointerId;
+    board.setPointerCapture(pointer);
+    trace(event);
+  };
+  board.onpointermove = trace;
+  board.onpointerup = event => { trace(event); release(event); };
+  function release(event) {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    previous = null;
+    thread.removeAttribute('d');
+  }
+  board.onpointercancel = board.onlostpointercapture = release;
 }
 
 function postcard(board, info, complete) {
