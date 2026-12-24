@@ -92,7 +92,7 @@ export const rooms = [
     photo: 'https://cms.pairidaiza.eu/thumbor/qa7HyLELAgAudpSpnuxk8ofevTQ=/fit-in/640x/filters:quality(92)/--/uploads/2026/02/Rck-animaux-4.jpg',
     name: 'The Rockhaven',
     animals: 'les capybaras et les tapirs',
-    description: 'Depuis notre terrasse, on pourrait chercher les capybaras sur les berges de la rivière qui traverse le canyon.',
+    description: 'Depuis la terrasse, on pourrait guetter les tapirs et les capybaras sur les berges de la rivière qui traverse le canyon.',
     url: 'https://www.pairidaiza.eu/fr/pairi-daiza-resort/the-rockhaven/',
   },
   {

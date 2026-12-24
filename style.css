@@ -26,10 +26,11 @@ svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-
 h1,h2 {font:600 clamp(2.1rem, 5svh, 3.2rem)/1.04 var(--serif);text-wrap:balance;letter-spacing:-.03em}
 h2 {font-size:2rem}
 .landscape,#snow,.landscape::after {position:fixed;inset:0;pointer-events:none}
-.landscape {background:var(--ink) url(assets/vallee.webp) center bottom / 100% 100% no-repeat;z-index:-3}
-.landscape::after {content:"";background:linear-gradient(to bottom,#010c2022 0%, #05102422 48%, #041024ab 100%);transition:opacity .8s}
-[data-view=home] .landscape::after {opacity:0}
-[data-view=rooms] .landscape::after {background:#020d22a1}
+.landscape {background:var(--ink) url(assets/reflets.webp) center / cover no-repeat;z-index:-3}
+.landscape::after {content:"";background:linear-gradient(180deg,#041127ed,#03132cd9 54%,#06142be8);transition:opacity .8s}
+[data-view=home] .landscape {background-image:url(assets/lumieres.webp)}
+[data-view=home] .landscape::after {background:linear-gradient(180deg,#000d21db 0%, #05112488 40%,#04112780 54%,#020f22cf 76%,#020d22a1)}
+[data-view=rooms] .landscape::after {background:#020d22e3}
 #snow {overflow:hidden;z-index:-2}
 #snow i,.fleck,.letter i {display:block;position:absolute;aspect-ratio:1;pointer-events:none}
 #snow i {background:#fffaf0;border-radius:50%;box-shadow:0 0 7px #dceeffaa;top:-7px;animation:fall 22s linear infinite}
@@ -109,7 +110,9 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .cover::before,.cover::after {content:"✦";color:var(--gold);position:absolute;top:7%;left:10%;font-size:11px}
 .cover::after {inset:auto 10% 7% auto}
 .face {transform:rotateY(-180deg);background:#fff1d2;color:#8e2032}
-.face svg {width:47%;height:auto}
+.face {overflow:hidden}
+.face img {width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.matched .face::after {content:"✓";position:absolute;right:5px;bottom:5px;width:24px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:bold}
 .turned .cover {transform:rotateY(180deg)}
 .turned .face {transform:rotateY(0)}
 .matched .face {box-shadow:0 0 18px #ffdc8833;background:#ffdd97;color:var(--ink)}
@@ -122,11 +125,77 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .puzzle {display:grid;grid-template-columns:1fr 1fr;border:1px solid #ffe4af;border-radius:12px;overflow:hidden}
 .puzzle button {position:relative;overflow:hidden;isolation:isolate}
 .puzzle button::after {content:"";position:absolute;inset:0;border:1px solid #fff6cf66}
-.puzzle span {position:absolute;inset:0;background:url(assets/village.webp) no-repeat;background-size:200%;transition:transform .3s ease-in-out}
+.puzzle span {position:absolute;inset:0;overflow:hidden;transition:transform .3s ease-in-out}
+.puzzle span img {position:absolute;width:200%;height:200%;object-fit:cover}
 .puzzle i {position:absolute;bottom:7px;right:7px;background:#041329cc;border-radius:50%;display:grid;place-items:center;padding:6px;color:var(--gold)}
 .puzzle button:focus-visible {outline-offset:-4px;z-index:1}
 .puzzle svg {width:18px;height:18px}
 .puzzle.complete :is(i,button::after) {opacity:0;transition:opacity .48s}
+
+/* A photograph, a memory and a shortlist */
+[data-view=question] .step h1 {font-size:clamp(1.82rem,min(4.5svh,8.75vw),2.85rem);line-height:1.04}
+.hint {font-size:.91rem;line-height:1.34;color:var(--mist);margin:14px auto 0;text-wrap:balance}
+.souvenir {margin-bottom:20px}
+.souvenir img {width:134px;height:95px;object-fit:cover;border:5px solid var(--ivory);border-bottom-width:13px;transform:rotate(-5deg);box-shadow:0 6px 20px #0005}
+.souvenir p {font:400 1.7rem/1.1 var(--script);color:var(--gold);margin-top:10px}
+.gallery {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gallery .choice {border:1px solid #e6d9c450;border-radius:15px;position:relative;padding:0;overflow:hidden;height:clamp(128px,20svh,216px);background:#102039}
+.gallery .choice img {object-fit:cover;width:100%;height:100%;display:block}
+.gallery .choice input {z-index:3}
+.gallery .choice span {position:absolute;inset:auto 0 0;padding:40px 10px 12px;color:#fff;text-align:center;font-size:.95rem;font-weight:650;line-height:1.18;background:linear-gradient(transparent,#040c1deb 90%);text-shadow:0 2px 6px #000}
+.gallery .choice i {position:absolute;top:8px;right:8px;width:29px;height:29px;color:#fff;background:#08142991;border:1px solid #fff9}
+.gallery .choice i svg {width:17px;height:17px}
+.gallery .choice:has(:checked) {outline:2px solid var(--gold);outline-offset:1px;border-color:#0d1729;box-shadow:0 0 20px #ffcd8426}
+.gallery .choice:has(:focus-visible) {outline:3px solid white;outline-offset:3px}
+.gallery .choice:has(:checked) i {background:var(--gold);color:#18233a;border-color:var(--gold)}
+.album .choice i svg {opacity:1;stroke-width:2}
+.album .choice:has(:checked) i svg {fill:#84172b;stroke:#84172b}
+.album {width:min(100%,520px)}
+.album .answers {margin:clamp(14px,2.4svh,26px) auto}
+.album .choice {height:clamp(104px,16.3svh,172px)}
+.album .choice span {font-size:clamp(.81rem,3.8vw,1rem);padding:36px 5px 9px}
+.submit-row {padding:2px 0}
+.pass {height:56px;gap:12px;color:var(--mist);font-size:.94rem;text-decoration:underline;text-underline-offset:4px}
+.pass svg {width:17px}
+.finalist .answers {margin:24px auto 10px}
+.finalist .choice {gap:12px;padding:8px 14px 8px 8px}
+.finalist .choice img {width:clamp(68px,19vw,84px);height:clamp(68px,19vw,84px);border-radius:11px;object-fit:cover}
+.finalist .choice span {font-size:1rem;font-weight:650}
+.finalist small {display:block;margin-top:3px;font-size:.82rem;font-weight:450;color:var(--mist);text-wrap:pretty}
+.finalist .submit-row {padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+.finalist:has(.choice:nth-child(5),details[open]) .submit-row {position:sticky;bottom:0;z-index:2;padding-top:22px;background:linear-gradient(transparent,#061428ed 50%,#061428)}
+.finalist summary {cursor:pointer;font-size:.9rem;color:var(--mist);padding:14px;min-height:44px}
+.extra-choices {display:grid;gap:10px}
+.choice:has(input:focus-visible) {scroll-margin-bottom:105px}
+.p-loup {object-position:39% 45%}
+.p-brun,.p-tigre {object-position:50% 40%}
+.p-noir,.p-jaguar {object-position:35% 50%}
+.p-otarie,.p-hippo {object-position:60% 41%}
+.p-morse {object-position:38% 50%}
+.p-saimiri {object-position:10% 50%}
+.p-capybara {object-position:50% 57%}
+.p-tapir {object-position:25% 50%}
+.p-requin {object-position:85% 50%}
+.p-ferme {object-position:50% 39%}
+@media(min-width:700px) {
+  .album {width:min(100%,700px)}
+  .album h1 {max-width:570px;margin:auto}
+  .album .answers {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px auto}
+  .album .gallery .choice {height:clamp(130px,21.5svh,210px)}
+}
+@media(max-height:730px),(max-width:360px) {
+  [data-view=question] .step h1 {font-size:clamp(1.6rem,4.35svh,1.95rem)}
+  .hint {font-size:.83rem;margin-top:8px}
+  .album .answers {gap:9px}
+  .album .choice {height:clamp(95px,16.8svh,128px)}
+  .gallery .choice i {width:25px;height:25px;top:5px;right:5px}
+  .gallery .choice span {font-size:.82rem;padding:28px 4px 6px}
+  .gallery .choice i svg {width:15px;height:15px}
+  .souvenir {margin-bottom:10px}
+  .souvenir img {width:80px;height:55px;border-width:3px;border-bottom-width:7px}
+  .souvenir p {font-size:1.4rem;margin-top:4px}
+  .pass {height:50px}
+}
 
 /* The gift and room picker */
 .reveal h1 {font-size:clamp(37px,min(11vw,6.6svh),68px)}
@@ -138,7 +207,7 @@ h1 span {margin-top:-.04em;transform:rotate(-4deg);padding-right:.1em}
 .message {max-width:405px;color:var(--ivory);text-wrap:balance}
 figure,.scene {isolation:isolate;overflow:hidden;position:relative}
 figure {height:clamp(160px,26svh,250px);border-radius:18px;border:1px solid #ffe5b07a;margin:24px auto}
-.photo,.fallback {display:block;object-fit:cover;width:100%;height:100%}
+.photo,.fallback,figure .portrait {display:block;object-fit:cover;width:100%;height:100%}
 figcaption {position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#041329ef);padding:48px 16px 14px;color:#fff;text-wrap:balance;text-shadow:0 1px 5px #000}
 figcaption strong {color:#ffe8b7}
 .signature {margin-top:20px;font-size:2.1rem}
@@ -177,12 +246,8 @@ dialog::backdrop {background:#010a19b5;backdrop-filter:blur(8px)}
 @keyframes fall {0%{transform:translate(0,0)}50%{transform:translate(-23px,52vh)}100%{transform:translate(15px,104vh)}}
 @keyframes twinkle {from{opacity:.4;scale:.63}to{opacity:1;scale:1.08}}
 @media(max-aspect-ratio: 1/1){
-  .landscape {background-image:url(assets/nuit.webp)}
   [data-view=home] main {padding-bottom:15svh}
   .home h1 {font-size:clamp(45px,min(15.8vw,9.4svh),90px)}
-}
-@media(min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
-  .landscape {background-size:100% 125%;background-position:center bottom}
 }
 @media(max-width:540px){
   :root {--head:72px}
@@ -211,6 +276,25 @@ dialog::backdrop {background:#010a19b5;backdrop-filter:blur(8px)}
   .status {margin:10px auto 6px}
   .board {margin-top:15px}
   figure {margin:15px auto}
+}
+@media(max-height:620px) {
+  [data-view=question] main {padding-bottom:10px}
+  .album .answers {margin:9px auto;gap:8px}
+  .album .choice {height:clamp(82px,15.7svh,97px)}
+  .album .hint {margin-top:5px}
+  .album .submit-row {padding:0}
+  .souvenir img {display:none}
+  .finalist .choice {padding:6px;gap:8px}
+  .finalist .choice img {width:52px;height:56px}
+  .finalist .choice span {font-size:.92rem}
+  .finalist small {font-size:.76rem;line-height:1.2}
+  .finalist .answers {margin:14px auto 0}
+  .finalist summary {padding:10px}
+}
+@media(min-width:700px) and (max-height:850px) {
+  .souvenir img {width:95px;height:65px}
+  .souvenir {margin-bottom:10px}
+  [data-view=question] .answers {margin:18px auto}
 }
 @media(max-height:500px) and (orientation:landscape) {
   .landscape {background-size:cover}

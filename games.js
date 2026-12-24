@@ -14,15 +14,15 @@ export const games = [
     start: constellation,
   },
   {
-    title: 'La carte postale',
-    prompt: 'Touche les morceaux pour les faire pivoter et remettre le village à l’endroit.',
-    finish: 'Le village s’illumine. Plus qu’un vœu !',
+    title: 'Tu te souviens du baiser ?',
+    prompt: 'Retrouve la photo que tu as choisie en tournant chaque morceau du bout du doigt.',
+    finish: 'Je te dois toujours ce baiser…',
     start: postcard,
   },
 ];
 
 function memory(board, info, complete) {
-  const motifs = { 'tree-pine': 'Sapin', 'candy-cane': 'Sucre d’orge', 'snowflake': 'Flocon' };
+  const motifs = { cadeaux: 'Cadeaux', voeu: 'Étoile', branches: 'Arbre illuminé' };
   const deck = Object.keys(motifs).concat(Object.keys(motifs));
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -37,7 +37,7 @@ function memory(board, info, complete) {
     const card = document.createElement('button');
     const label = 'Carte ' + (i + 1);
     card.ariaLabel = label;
-    card.innerHTML = '<span class="cover"></span><span class="face">' + icon(name) + '</span>';
+    card.innerHTML = '<span class="cover"></span><span class="face">' + '<img src="./assets/' + name + '.webp" alt="">' + '</span>';
     board.append(card);
     card.onclick = () => {
       if (waiting || card === first?.card || card.disabled) return;
@@ -111,7 +111,7 @@ function constellation(board, info, complete) {
   });
 }
 
-function postcard(board, info, complete) {
+function postcard(board, info, complete, image) {
   board.classList.add('puzzle');
   info.textContent = '0 / 4 morceaux';
   let solved = 0;
@@ -120,7 +120,7 @@ function postcard(board, info, complete) {
     piece.ariaLabel = 'Tourner le morceau ' + (i + 1);
     piece.innerHTML = '<span></span><i>' + icon('rotate-cw') + '</i>';
     const tile = piece.firstElementChild;
-    tile.style.backgroundPosition = (i % 2 ? '100%' : '0') + ' ' + (i < 2 ? '0' : '100%');
+    tile.innerHTML = `<img src="./assets/${image}.webp" alt="" style="left:${i % 2 ? -100 : 0}%;top:${i < 2 ? 0 : -100}%">`;
     const rotate = () => { tile.style.transform = 'rotate(' + turn * 90 + 'deg)'; };
     rotate();
     board.append(piece);

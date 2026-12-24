@@ -1,14 +1,14 @@
 import { icon } from './icons.js';
-import { questionAt, results } from './quiz.js';
-import { games } from './games.js';
-import { rooms } from './rooms.js';
+import { albums, animals, hearts, mornings, places, portraits, results, validAnswers } from './quiz.js?v=2';
+import { games } from './games.js?v=2';
+import { rooms } from './rooms.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const back = $('#back');
 const home = $('.home');
 const dialog = $('dialog');
-const storageKey = 'minuit-etoile:1';
+const storageKey = 'minuit-etoile:2';
 const path = ['home', 0, 1, 'g0', 2, 3, 'g1', 4, 'g2', 5, 'reveal', 'rooms'];
 const fresh = () => ({ answers: [], step: 0, passed: [], favorite: '' });
 let state = restore();
@@ -24,8 +24,8 @@ function restore() {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey));
     if (data && Number.isInteger(data.step) && data.step >= 0 && data.step < path.length &&
-        Array.isArray(data.passed) && Array.isArray(data.answers) &&
-        data.answers.every(n => Number.isInteger(n) && n >= 0 && n < 4) &&
+        Array.isArray(data.passed) && data.passed.every(n => [3, 6, 8].includes(n)) &&
+        validAnswers(data.answers) &&
         data.answers.length >= path.slice(0, data.step).filter(n => typeof n === 'number').length) {
       return data;
     }
@@ -142,38 +142,96 @@ function welcome() {
   }
 }
 
+function portrait(id) {
+  return `<img class="portrait p-${id}" src="./assets/portraits/${id}.webp" alt="">`;
+}
+
 function question(index) {
-  const { title, answers } = questionAt(index, state.answers);
+  const values = state.answers;
   const last = index === 5;
-  stage.innerHTML = `<section class="step">
+  const album = albums[index - 2];
+  const multi = Boolean(album);
+  const shortlist = hearts(values);
+  const all = !shortlist.length;
+  const intro = [
+    'Tu fermes les yeux… Où est-ce que tu aimerais que je t’embrasse ?',
+    'Et au réveil, comment je te fais plaisir ?',
+  ];
+  const title = last ? 'Je te réveille d’un baiser. Quel animal rêves-tu de voir en ouvrant les yeux ?' :
+    album?.title || intro[index];
+  const helper = multi ? 'Tu peux garder plusieurs photos.' :
+    last ? (shortlist.length === 1 ? 'C’est bien ton coup de cœur ?' : 'Choisis ton préféré, mon amour.') : '';
+  const isGallery = index === 0 || multi;
+  const current = values[index];
+  const isChecked = id => multi ? current?.includes(id) : current === id;
+  function option(id, picture, name, subtitle = '') {
+    return `<label class="choice">
+      <input type="${multi ? 'checkbox' : 'radio'}" name="answer" value="${id}" ${isChecked(id) ? 'checked' : ''} ${multi ? '' : 'required'}>
+      ${picture}
+      <span>${name}${subtitle ? '<small>' + subtitle + '</small>' : ''}</span>
+      <i>${icon(multi ? 'heart' : 'check')}</i>
+    </label>`;
+  }
+  function animalChoice(id) {
+    const [name, , moment] = animals[id];
+    return option(id, portrait(id), name, last ? moment : '');
+  }
+
+  let choices;
+  if (index === 0) {
+    choices = places.map(({ image, label }, i) => option(i, `<img src="./assets/${image}.webp" alt="">`, label));
+  } else if (index === 1) {
+    choices = mornings.map(([symbol, text], i) => option(i, icon(symbol), text));
+  } else if (multi) {
+    choices = album.ids.map(animalChoice);
+  } else {
+    const favorites = portraits.filter(id => shortlist.includes(id));
+    const remaining = portraits.filter(id => !shortlist.includes(id));
+    choices = favorites.map(animalChoice);
+    if (all) choices = remaining.map(animalChoice);
+    else if (remaining.length) {
+      choices.push(`<details ${remaining.includes(current) ? 'open' : ''}>
+        <summary>Revoir les autres animaux</summary>
+        <div class="extra-choices">${remaining.map(animalChoice).join('')}</div>
+      </details>`);
+    }
+  }
+
+  stage.innerHTML = `<section class="step ${multi ? 'album' : ''} ${last ? 'finalist' : ''}">
     <p class="eyebrow">Question ${index + 1} sur 6</p>
+    ${index === 1 ? `<div class="souvenir"><img src="./assets/${places[values[0]].image}.webp" alt=""><p>${places[values[0]].note}</p></div>` : ''}
     <h1 id="question">${title}</h1>
+    ${helper ? '<p class="hint">' + helper + '</p>' : ''}
     <form>
-      <div class="answers" role="radiogroup" aria-labelledby="question">
-        ${answers.map(([symbol, text], i) => `<label class="choice">
-          <input type="radio" name="answer" value="${i}" ${state.answers[index] === i ? 'checked' : ''} required>
-          ${icon(symbol)}<span>${text}</span><i>${icon('check')}</i>
-        </label>`).join('')}
+      <div class="answers ${isGallery ? 'gallery' : ''}" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="question">
+        ${choices.join('')}
       </div>
-      <button class="primary" type="submit" ${state.answers[index] == null ? 'disabled' : ''}>
-        ${last ? 'Découvrir mon cadeau' : 'Continuer'} ${icon(last ? 'gift' : 'arrow-right')}
-      </button>
+      <div class="submit-row"><button class="primary" type="submit"></button></div>
     </form>
   </section>`;
   const form = $('.step form');
+  const action = form.querySelector('button');
+  function updateButton() {
+    const empty = multi && !values[index]?.length;
+    action.disabled = !multi && values[index] == null;
+    action.className = empty ? 'pass' : 'primary';
+    const label = last ? 'Découvrir mon cadeau' : empty ? 'Aucun de ceux-là' : 'Continuer';
+    action.innerHTML = label + ' ' + icon(last ? 'gift' : 'arrow-right');
+  }
+  updateButton();
   form.onchange = event => {
-    const answer = Number(event.target.value);
-    if (state.answers[index] !== answer) {
-      if (!last) state.answers.splice(5);
-      state.favorite = '';
-      selectedId = null;
-    }
-    state.answers[index] = answer;
+    const answer = multi ? new FormData(form).getAll('answer') :
+      last ? event.target.value : Number(event.target.value);
+    if (multi && !answer.includes(values[5]) && album.ids.includes(values[5])) values.splice(5);
+    state.favorite = '';
+    selectedId = null;
+    values[index] = answer;
     save();
-    form.querySelector('button').disabled = false;
+    updateButton();
   };
   form.onsubmit = event => {
     event.preventDefault();
+    if (multi) values[index] ??= [];
     let next = page + 1;
     if (state.passed.includes(next)) next++;
     show(next);
@@ -203,33 +261,33 @@ function play(index) {
     const box = $('.board').getBoundingClientRect();
     burst(innerWidth / 2, box.top + box.height / 2);
     advance.focus({ preventScroll: true });
-  });
+  }, places[state.answers[0]].image);
 }
 
 function byId(id) { return rooms.find(room => room.id === id); }
 function photo(room, lazy = false) {
-  return `<img class="photo" ${lazy ? 'loading="lazy"' : ''} src="${room.photo}" alt="${room.name}, vue sur ${room.animals}">`;
+  const id = portraits.find(id => animals[id][1] === room.id) || 'otarie';
+  return `<img data-portrait="${id}" class="photo" ${lazy ? 'loading="lazy"' : ''} src="${room.photo}" alt="${room.name}, vue sur ${room.animals}">`;
 }
 stage.addEventListener('error', event => {
   const image = event.target;
   if (image.classList?.contains('photo')) {
     image.classList.remove('photo');
     image.alt = '';
-    image.src = './assets/vallee.webp';
+    image.src = './assets/portraits/' + image.dataset.portrait + '.webp';
     image.classList.add('fallback');
   }
 }, true);
 
 function reveal() {
-  const room = byId(results(state.answers)[0]);
   stage.innerHTML = `<section class="reveal">
     <p class="eyebrow">Ton cadeau de Noël</p>
     <h1>Une nuit à deux à<span>Pairi Daiza</span></h1>
-    <p class="message">Quand les portes du parc se fermeront, nous, on restera. Je t’emmène dormir tout près des animaux, juste toi et moi.</p>
-    <figure>${photo(room)}
-      <figcaption>Et si on se réveillait <strong>face aux ${room.animals.replaceAll('les ', '').replaceAll(' et ', ' et aux ')}</strong> ?</figcaption>
+    <p class="message">Toutes ces photos viennent du parc où je t’emmène. Le soir, quand les portes se fermeront, on restera dormir, toi et moi.</p>
+    <figure>${portrait(state.answers[5])}
+      <figcaption>Ton coup de cœur<br><strong>${animals[state.answers[5]][0]}</strong></figcaption>
     </figure>
-    <button class="primary">Découvrir notre chambre ${icon('arrow-right')}</button>
+    <button class="primary">Découvrir la chambre ${icon('arrow-right')}</button>
     <p class="signature">Je t’aime ${icon('heart')}</p>
   </section>`;
   $('.reveal button').onclick = () => { expanded = false; show(11); };
@@ -245,11 +303,11 @@ function roomList() {
     <p class="eyebrow">Une nuit à Pairi Daiza</p>
     <h1>Quelle est ta préférée ?</h1>
     <div id="detail"></div>
-    <h2>Ton trio d’après tes réponses</h2>
+    <h2>Trois idées pour nous deux</h2>
     <div class="picks"></div>
     <button class="subtle more" aria-expanded="${expanded}" aria-controls="others"></button>
     <div class="picks" id="others" ${expanded ? '' : 'hidden'}></div>
-    <p class="fineprint">Photos © Pairi Daiza. Les animaux vont et viennent à leur rythme. On choisira ensemble la date et la chambre selon les disponibilités.</p>
+    <p class="fineprint">Photos © Pairi Daiza et Monique Morue. Les animaux vont et viennent à leur rythme. On choisira ensemble la date et la chambre selon les disponibilités.</p>
     <button class="subtle restart">${icon('rotate-ccw')} Recommencer</button>
   </section>`;
   function options() {
@@ -303,7 +361,9 @@ function roomList() {
   update();
 }
 async function share(room) {
-  const text = 'Mon coup de cœur pour notre nuit à Pairi Daiza ❤️ ' + room.name + ', avec ' + room.animals + '.';
+  const animal = animals[state.answers[5]][0];
+  const text = 'Pour notre nuit à Pairi Daiza, j’ai choisi ' + room.name + ' avec ' + room.animals +
+    '. ❤️ Mon animal préféré dans les photos ? ' + animal + '.';
   if (navigator.share) {
     try { return await navigator.share({ text, url: room.url }); }
     catch (error) { if (error.name === 'AbortError') return; }
